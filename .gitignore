@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Local secrets and verification output (never commit credentials)
+.env
+.env.*
+local-secrets/
+.verify-summary.txt
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
