@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Attachment downloads: `message.download_attachment(id)` and
+  `client.download_attachment(id)` return the raw bytes from
+  `/api/files/attachments/{id}`; `Response.raw` keeps binary content while
+  JSON endpoints continue to use the decoded `body`.
+
 ## 0.1.0 (2026-12-19)
 
 First release.

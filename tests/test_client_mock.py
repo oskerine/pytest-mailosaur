@@ -181,3 +181,30 @@ def test_message_delete_and_refresh(inbox: MailosaurInbox, fake_mailosaur: FakeM
     assert msg.refresh().id == msg.id
     msg.delete()
     assert msg.id not in fake_mailosaur.ids()
+
+
+def test_download_attachment_returns_raw_bytes(
+    inbox: MailosaurInbox, fake_mailosaur: FakeMailosaur
+) -> None:
+    payload = b"%PDF-1.4\x00\xff binary attachment\r\n"
+    fake_mailosaur.files["att-1"] = payload
+    message = make_message("a@x", subject="invoice attached")
+    message["attachments"] = [
+        {
+            "id": "att-1",
+            "fileName": "invoice.pdf",
+            "contentType": "application/pdf",
+            "length": len(payload),
+        }
+    ]
+    fake_mailosaur.add(message)
+
+    got = inbox.get_message(message["id"])
+    assert got.attachments[0]["fileName"] == "invoice.pdf"
+    assert got.download_attachment("att-1") == payload
+    assert inbox.client.download_attachment("att-1") == payload
+
+
+def test_download_attachment_missing_is_not_found(client: MailosaurClient) -> None:
+    with pytest.raises(MailosaurNotFoundError):
+        client.download_attachment("does-not-exist")

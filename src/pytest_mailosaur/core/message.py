@@ -100,6 +100,17 @@ class MailosaurMessage:
     def attachments(self) -> list[dict[str, Any]]:
         return [dict(a) for a in self.raw.get("attachments") or [] if isinstance(a, Mapping)]
 
+    def download_attachment(self, attachment_id: str) -> bytes:
+        """Download the raw bytes of one of this message's attachments.
+
+        Attachment metadata (id, fileName, contentType, length) is in
+        ``message.attachments``. Raises RuntimeError if the message has no
+        attached client.
+        """
+        if self._client is None:
+            raise RuntimeError("This message is not attached to a client")
+        return self._client.download_attachment(attachment_id)
+
     # ---- codes ---------------------------------------------------------------------
 
     def extract_codes(

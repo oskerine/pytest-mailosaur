@@ -66,6 +66,7 @@ class FakeMailosaur:
     forced: list[tuple[int, dict[str, str]]] = field(default_factory=list)
     delay_header: str | None = "50,50,100"
     devices_allowed: bool = False
+    files: dict[str, bytes] = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     def add(self, message: dict[str, Any]) -> dict[str, Any]:
@@ -180,6 +181,18 @@ class _Handler(BaseHTTPRequestHandler):
             with fake.lock:
                 fake.messages.clear()
             self._send(204)
+            return
+        m = re.fullmatch(r"/api/files/attachments/([^/]+)", path)
+        if m and method == "GET":
+            content = fake.files.get(m.group(1))
+            if content is None:
+                self._send(404, {"title": "Not Found", "status": 404})
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
             return
         m = re.fullmatch(r"/api/messages/([^/]+)", path)
         if m:

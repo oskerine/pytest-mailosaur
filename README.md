@@ -65,6 +65,19 @@ def test_password_reset_link(mailosaur_inbox, mailosaur_email):
     assert open_link(link).status_code == 200
 ~~~
 
+## Attachments
+
+~~~python
+def test_invoice_attachment(mailosaur_inbox, mailosaur_email):
+    request_invoice(mailosaur_email)
+    message = mailosaur_inbox.wait_for_email(sent_to=mailosaur_email, subject_contains="Invoice")
+
+    attachment = message.attachments[0]
+    assert attachment["fileName"] == "invoice.pdf"
+    pdf = message.download_attachment(attachment["id"])
+    assert pdf.startswith(b"%PDF-")
+~~~
+
 ## Fixtures
 
 | Fixture | Scope | What it gives you |
@@ -100,7 +113,8 @@ Waiting uses Mailosaur's search API and follows the polling delay Mailosaur sugg
 | --- | --- |
 | `id`, `type`, `subject`, `received`, `sender`, `to`, `recipients` | Basic fields |
 | `text`, `html`, `body` | Plain-text body, HTML body, and text (HTML converted to text if there is no text part) |
-| `attachments`, `raw` | Attachments metadata and the original JSON |
+| `attachments`, `raw` | Attachment metadata (id, fileName, contentType, length) and the original JSON |
+| `download_attachment(id)` | Download an attachment's raw bytes so tests can assert on its content; raises `MailosaurNotFoundError` for an unknown id |
 | `extract_code(pattern=None)` | First verification code. Uses codes detected by Mailosaur, then standalone 4-8 digit numbers. With `pattern`, uses your regular expression (first capture group if present). Raises `MailosaurExtractionError` if nothing is found |
 | `extract_codes(...)` | All codes found, or `[]` |
 | `code` | First code or `None` |
@@ -203,7 +217,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Roadmap
 
 - SMS helpers: wait for an SMS by phone number, with examples
-- Attachments: download and assert on attachment content
 - pytest-xdist: per-worker address prefixes and cleanup
 - Optional HTML report section listing messages received during each test
 - Async client for pytest-asyncio suites

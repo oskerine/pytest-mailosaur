@@ -36,11 +36,12 @@ RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 @dataclass
 class Response:
-    """A decoded HTTP response."""
+    """A decoded HTTP response. raw keeps the original bytes for binary downloads."""
 
     status: int
     headers: dict[str, str] = field(default_factory=dict)
     body: Any = None
+    raw: bytes = b""
 
 
 Transport = Callable[[str, str, Mapping[str, Any] | None, Any], Response]
@@ -86,10 +87,11 @@ class _UrllibTransport:
         req = urllib.request.Request(url, data=data, method=method, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=self._timeout) as resp:
-                return Response(resp.status, _lower_headers(resp.headers), _decode(resp.read()))
+                raw = resp.read()
+                return Response(resp.status, _lower_headers(resp.headers), _decode(raw), raw=raw)
         except urllib.error.HTTPError as err:
             raw = err.read() if hasattr(err, "read") else b""
-            return Response(err.code, _lower_headers(err.headers), _decode(raw))
+            return Response(err.code, _lower_headers(err.headers), _decode(raw), raw=raw)
         except urllib.error.URLError as err:
             raise MailosaurConnectionError(
                 f"Could not reach Mailosaur at {url}: {err.reason}"
@@ -316,6 +318,21 @@ class MailosaurClient:
 
     def delete_all_messages(self, server_id: str) -> None:
         self.request("DELETE", "/api/messages", query={"server": server_id})
+
+    def download_attachment(self, attachment_id: str) -> bytes:
+        """Download the raw content of an attachment by id.
+
+        Mailosaur serves attachments from GET /api/files/attachments/{id}.
+        The request still retries 429/5xx like the JSON endpoints.
+        """
+        resp = self.request("GET", f"/api/files/attachments/{_enc(attachment_id)}")
+        if resp.raw:
+            return resp.raw
+        if isinstance(resp.body, bytes):
+            return resp.body
+        if isinstance(resp.body, str):
+            return resp.body.encode("utf-8")
+        return b""
 
     def create_message(
         self,
