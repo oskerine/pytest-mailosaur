@@ -94,6 +94,15 @@ def test_generate_unique_addresses(inbox: MailosaurInbox) -> None:
     assert inbox.address("billing") == f"billing@{SERVER_ID}.mailosaur.net"
 
 
+def test_generate_email_includes_xdist_worker_prefix(
+    inbox: MailosaurInbox, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("PYTEST_XDIST_WORKER", "gw3")
+    address = inbox.generate_email("Signup Flow")
+    assert address.startswith("test-gw3-signup-flow-")
+    assert address in inbox.addresses
+
+
 def test_create_wait_extract(inbox: MailosaurInbox) -> None:
     to = inbox.generate_email("otp")
     created = inbox.create_message(

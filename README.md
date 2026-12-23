@@ -87,6 +87,8 @@ def test_invoice_attachment(mailosaur_inbox, mailosaur_email):
 | `mailosaur_inbox` | function | `MailosaurInbox` helper for the configured inbox; cleans up after the test when cleanup is on |
 | `mailosaur_email` | function | A unique address `test-<test name>-<random>@<inbox>.mailosaur.net`, tracked for cleanup |
 
+Under `pytest-xdist`, `mailosaur_email` and `generate_email()` prefix the local part with the worker name (`test-gw0-signup-...`). Each test still tracks and cleans up only its own addresses.
+
 ### MailosaurInbox
 
 | Method | Description |
@@ -217,7 +219,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Roadmap
 
 - SMS helpers: wait for an SMS by phone number, with examples
-- pytest-xdist: per-worker address prefixes and cleanup
 - Optional HTML report section listing messages received during each test
 - Async client for pytest-asyncio suites
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import secrets
 import warnings
@@ -67,7 +68,15 @@ class MailosaurInbox:
         return f"{self.server_id}.mailosaur.net"
 
     def generate_email(self, slug: str = "test") -> str:
-        """A unique address test-<slug>-<random>@<inbox>.mailosaur.net, tracked for cleanup."""
+        """A unique address test-<slug>-<random>@<inbox>.mailosaur.net, tracked for cleanup.
+
+        Under pytest-xdist the local part is prefixed with the worker name
+        (for example ``test-gw0-signup-...``) so logs from parallel workers
+        are easy to tell apart. Random suffixes keep addresses unique.
+        """
+        worker = os.environ.get("PYTEST_XDIST_WORKER", "").strip()
+        if worker:
+            slug = f"{worker}-{slug}"
         address = f"test-{slugify(slug)}-{secrets.token_hex(4)}@{self.domain}"
         self.track_address(address)
         return address
