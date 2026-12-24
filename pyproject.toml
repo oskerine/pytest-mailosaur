@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pytest-mailosaur"
-version = "0.1.0"
+version = "0.2.0"
 description = "pytest fixtures and helpers for Mailosaur email and SMS testing: unique test addresses, waiting for messages, OTP code and magic-link extraction"
 readme = "README.md"
 license = "MIT"

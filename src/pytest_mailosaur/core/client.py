@@ -26,7 +26,7 @@ from .errors import (
     MailosaurTimeoutError,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 DEFAULT_BASE_URL = "https://mailosaur.com"
 DEFAULT_TIMEOUT = 30.0

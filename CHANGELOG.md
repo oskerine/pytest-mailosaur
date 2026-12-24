@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 (2026-12-24)
+
 - pytest-xdist: generated addresses include the worker name in their local part (`test-gw0-...`) for easier log correlation; cleanup remains per test.
 - Attachment downloads: `message.download_attachment(id)` and
   `client.download_attachment(id)` return the raw bytes from
